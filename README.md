@@ -53,6 +53,7 @@ Ask Claude things like:
 
 - "Run the desk analysis on my chart" (uses the `desk-analysis` skill)
 - "Plan a trade on the setup on my chart" (`desk-trade`: trader skills + chart + TradingAgents)
+- "Log that trade" / "I'm out at 370" / "Review my week" (`desk-journal`)
 - `/trader-scanner`, `/trader-timemachine`, `/trader-pelosi` … any trader skill on its own
 - "What's on my chart right now?"
 - "Have TradingAgents do a risk assessment of the symbol on my chart, then draw the key levels"
@@ -66,6 +67,20 @@ Both CLIs are available too: `npx tv <command>` and `npx tradingagents`.
 | `desk_status`            | TradingView connection + TradingAgents version and keys |
 | `tradingagents_research` | Any finance question to TradingAgents (`question`, `model`, `time_limit`, `continue_session`) |
 | `chart_research`         | Snapshot of the active chart → TradingAgents with a skill (`technical-analysis`, `full-analysis`, `risk-assessment`, …) |
+
+## The review loop
+
+`desk-journal` records every plan — taken, skipped or never triggered — with its Time Machine odds,
+TradingAgents' view and the chart. After the close it replays each plan on that day's real 5-minute bars,
+so even trades you passed on get a result. `review` then answers:
+
+- Which setups, hours, tickers and tags have positive expectancy, and which are leaking (with a t-stat so a
+  lucky streak isn't mistaken for an edge)
+- Whether the Time Machine's odds have matched reality (calibration by bucket, Brier score)
+- What breaking your plan costs, per mistake tag, and whether skipping trades has helped or hurt
+- How your execution compares to the plan, in R per trade
+
+Data stays local in `trader/journal/` (git-ignored). `npm test` runs its offline tests.
 
 ## Notes
 

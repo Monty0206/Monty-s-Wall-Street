@@ -4,12 +4,16 @@
   "private": true,
   "description": "TradingView Desktop (via MCP) + TradingAgents research, wired together for Claude Code",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "tv": "tv",
     "tradingagents": "tradingagents",
     "bridge": "node bridge/server.js",
-    "check": "node scripts/check.js"
+    "check": "node scripts/check.js",
+    "test": "python3 -m unittest discover -s tests",
+    "journal": "python3 .claude/skills/desk-journal/journal.py"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",

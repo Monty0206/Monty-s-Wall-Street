@@ -17,7 +17,9 @@ Bridge tools:
 - `tradingagents_research` — any finance question; returns a cited answer. Slow (minutes); pass `time_limit` when speed matters.
 - `chart_research` — snapshots the active chart and has TradingAgents research it with a skill (`technical-analysis` default).
 
-Skills: `desk-analysis` (chart + research view) and `desk-trade` (one trade through every tool).
+Skills: `desk-analysis` (chart + research view), `desk-trade` (one trade through every tool) and
+`desk-journal` (log every planned/taken/skipped trade; `resolve` replays plans on real bars; `review` finds
+edges, leaks, Time Machine calibration and the cost of mistakes). Log every plan, taken or not.
 
 Workflow: read/drive the chart with `tradingview` tools, hand deeper research to the bridge, then draw
 TradingAgents' key levels back onto the chart with `draw_shape` if the user wants.

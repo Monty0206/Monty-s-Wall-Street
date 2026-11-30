@@ -23,6 +23,10 @@ If entry is not triggered or the time machine's odds are poor, say so and stop u
 Put the plan in `question`: entry, stop, target, flat-by time. Report anything it finds that
 breaks the setup (an event before the close, a gap risk, a broken trend).
 
+## 3b. Journal it
+`/desk-journal add` with TradingAgents' view as `--research` and a `capture_screenshot` path.
+Log it whether or not the user takes it; `skip` with their reason if they pass.
+
 ## 4. Put it on the chart
 From `trader/plan.json`: `draw_shape` horizontal lines at entry, stop and target (label them), and
 `alert_create` at stop and target. Also `/trader-alerts add --from-plan` for the local alerts.
@@ -33,6 +37,12 @@ From `trader/plan.json`: `draw_shape` horizontal lines at entry, stop and target
 ## 6. Order — only if the user asks
 `/trader-broker` and its rules unchanged: paper by default, the user's explicit yes per order, and
 the Allow-once card. Never place, or suggest skipping, any of those gates.
+
+When they enter or exit, `/desk-journal take` / `close` (or `sync` after `/trader-broker`). After the
+close: `sync`, `resolve`, and ask them to `grade` the trade.
+
+Before planning, glance at `/desk-journal stats --by setup` — if this setup has a clearly negative
+expectancy over 10+ trades, say so up front.
 
 Summarize: setup, plan (entry/stop/target/size/max loss), time-machine odds, research flags, and the
 risk verdict. Not financial advice.
