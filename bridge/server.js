@@ -11,16 +11,14 @@
  * This server adds the pieces neither project has on its own: sending a question to the
  * TradingAgents research agents, and handing them what is on your chart right now.
  */
-import { spawn } from 'node:child_process';
-import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import { getFrames } from './bars.js';
 import { confluence } from './confluence.js';
+import { resolveRunner, run } from './tradingagents.js';
 
-const require = createRequire(import.meta.url);
+const runner = resolveRunner();
 
 // TradingAgents skills that make sense for one charted instrument.
 const SKILLS = [
@@ -36,29 +34,13 @@ const SKILLS = [
   'thesis-review',
 ];
 
-function tradingAgentsBin() {
-  const pkg = require.resolve('@tauric/tradingagents/package.json');
-  return join(dirname(pkg), require(pkg).bin.tradingagents);
-}
-
-/** Run one headless TradingAgents question. Resolves with { code, stdout, stderr }. */
+/** Run one headless TradingAgents question (npm package, PATH, or WSL on Windows). */
 function runTradingAgents(question, { model, timeLimit, continueSession } = {}) {
-  const args = [tradingAgentsBin(), '-p', question];
-  if (model) args.push('--model', model);
-  if (timeLimit) args.push('--limit', `question.time=${timeLimit}`);
-  if (continueSession) args.push('--continue');
-  return new Promise((resolve) => {
-    const child = spawn(process.execPath, args, {
-      env: { ...process.env, TRADINGAGENTS_NO_UPDATE_CHECK: '1' },
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    let stdout = '';
-    let stderr = '';
-    child.stdout.on('data', (d) => (stdout += d));
-    child.stderr.on('data', (d) => (stderr += d));
-    child.on('error', (e) => resolve({ code: 1, stdout, stderr: `${stderr}${e.message}` }));
-    child.on('close', (code) => resolve({ code, stdout, stderr }));
-  });
+  const extra = [];
+  if (model) extra.push('--model', model);
+  if (timeLimit) extra.push('--limit', `question.time=${timeLimit}`);
+  if (continueSession) extra.push('--continue');
+  return run(runner, question, extra);
 }
 
 const EXIT = { 0: 'answered', 1: 'failed', 2: 'wrong usage or no model set', 3: 'stopped at a limit (answer may be partial)', 130: 'stopped' };
@@ -201,19 +183,14 @@ server.registerTool(
   { description: 'Check the TradingView debug connection and the TradingAgents install and model keys.', inputSchema: {} },
   async () => {
     const tvHealth = await settle('tradingview', async () => (await tv()).health.healthCheck());
-    const ver = await new Promise((resolve) => {
-      const c = spawn(process.execPath, [tradingAgentsBin(), '--version'], { stdio: ['ignore', 'pipe', 'pipe'] });
-      let out = '';
-      c.stdout.on('data', (d) => (out += d));
-      c.on('error', (e) => resolve(`error: ${e.message}`));
-      c.on('close', () => resolve(out.trim()));
-    });
+    const v = await run(runner, null, ['--version']);
+    const ver = v.code === 0 ? v.stdout.trim() : `not available: ${(v.stderr || v.stdout).trim()}`;
     const keys = ['TAURIC_API_KEY', 'ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'TRADINGAGENTS_MODEL']
       .filter((k) => process.env[k])
       .join(', ');
     const status = {
       tradingview: tvHealth[1],
-      tradingagents: { version: ver, env_keys_present: keys || 'none in env (may be stored via `tradingagents key` / ~/.tauric)' },
+      tradingagents: { runner: runner.describe ?? runner.why, version: ver, env_keys_present: keys || 'none in env (may be stored via `tradingagents key` / ~/.tauric)' },
     };
     return { content: [{ type: 'text', text: JSON.stringify(status, null, 2) }] };
   },

@@ -35,7 +35,10 @@ Rules:
   (close_all_positions, cancel_all_orders, options, crypto) are `deny` in `.claude/settings.json`: never move
   them to `allow`, never edit the wrapper to allow live trading.
 - TradingView and TradingAgents never place real trades. Never describe output as financial advice.
-- If TradingView is unreachable, suggest `npx tv launch`; if TradingAgents says no model is set, point to `npx tradingagents key …`.
+- If TradingView is unreachable, suggest `npx tv launch`; if TradingAgents says no model is set, point to `npx tradingagents key …`
+  (on Windows TradingAgents lives in WSL: `~/.local/bin/tradingagents key …` inside Ubuntu).
+- For anything not set up, have the user run `npm run setup` (risk limits in `trader/config.json` + a check of every part).
+  Never ask for API keys in chat; they go in `tradingagents key` prompts or environment variables.
 
 TradingView tool decision tree (from upstream):
 @node_modules/tradingview-mcp/CLAUDE.md

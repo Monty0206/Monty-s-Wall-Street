@@ -8,6 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "setup": "node scripts/setup.js",
     "tv": "tv",
     "tradingagents": "tradingagents",
     "bridge": "node bridge/server.js",
@@ -20,8 +21,10 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
-    "@tauric/tradingagents": "1.0.1",
     "tradingview-mcp": "github:tradesdontlie/tradingview-mcp",
     "zod": "^3.25.0"
+  },
+  "optionalDependencies": {
+    "@tauric/tradingagents": "1.0.1"
   }
 }
