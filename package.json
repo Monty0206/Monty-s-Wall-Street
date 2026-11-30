@@ -1,0 +1,20 @@
+{
+  "name": "monty-s-wall-street",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TradingView Desktop (via MCP) + TradingAgents research, wired together for Claude Code",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "tv": "tv",
+    "tradingagents": "tradingagents",
+    "bridge": "node bridge/server.js",
+    "check": "node scripts/check.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "@tauric/tradingagents": "1.0.1",
+    "tradingview-mcp": "github:tradesdontlie/tradingview-mcp",
+    "zod": "^3.25.0"
+  }
+}
