@@ -4,3 +4,6 @@ node_modules/
 tradingagents-*.pdf
 tradingagents-*.md
 screenshots/
+
+# day-trader-skill working state (holds your SEC User-Agent email, positions, broker log)
+trader/
