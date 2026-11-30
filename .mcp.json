@@ -2,11 +2,21 @@
   "mcpServers": {
     "tradingview": {
       "command": "node",
-      "args": ["node_modules/tradingview-mcp/src/server.js"]
+      "args": [
+        "node_modules/tradingview-mcp/src/server.js"
+      ]
     },
     "monty-bridge": {
       "command": "node",
-      "args": ["bridge/server.js"]
+      "args": [
+        "bridge/server.js"
+      ]
+    },
+    "alpaca": {
+      "command": "node",
+      "args": [
+        "bridge/alpaca-paper.js"
+      ]
     }
   }
 }

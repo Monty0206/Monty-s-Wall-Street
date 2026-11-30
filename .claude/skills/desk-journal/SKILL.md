@@ -10,7 +10,7 @@ argument-hint: "[add|take|close|skip|grade|sync|resolve|stats|review]"
 
 ```bash
 J="python3 ${CLAUDE_SKILL_DIR}/journal.py"
-$J add --research "TradingAgents: ..." --screenshot PATH --tag earnings-week   # from trader/plan.json + timemachine.json
+$J add --research "TradingAgents: ..." --confluence 72 --screenshot PATH --tag earnings-week   # from trader/plan.json + timemachine.json
 $J add --manual --symbol TSLA --entry 364.18 --stop 358.32 --target 370.04 --entry-time 10:15 --setup orb
 $J take ID --price 364.20 --qty 8 --time 10:16
 $J close ID --price 370.04 --time 13:40            # outcome inferred; or --reason stop|target|flat|manual

@@ -17,6 +17,8 @@ import { dirname, join } from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
+import { getFrames } from './bars.js';
+import { confluence } from './confluence.js';
 
 const require = createRequire(import.meta.url);
 
@@ -107,6 +109,7 @@ const server = new McpServer(
     instructions: `Bridge between the live TradingView chart and the TradingAgents research agents.
 - tradingagents_research: ask TradingAgents (equity, macro, quant, risk agents; cited sources) any finance question.
 - chart_research: snapshot the active TradingView chart and have TradingAgents research it with a chosen skill.
+- chart_confluence: score how well the daily, hourly and 5-minute charts agree for a long (0-100, graded A-F), and sanity-check a plan's entry/stop/target against them.
 - desk_status: check TradingView's debug connection and the TradingAgents install/keys.
 Research runs can take several minutes. TradingAgents researches; it never places trades.`,
   },
@@ -165,6 +168,31 @@ server.registerTool(
     const result = toolResult(await runTradingAgents(prompt, { model, timeLimit: time_limit }));
     result.content.unshift({ type: 'text', text: `Chart: ${symbol} @ ${snapshot.chart.resolution} — skill: ${skill}\n` });
     return result;
+  },
+);
+
+server.registerTool(
+  'chart_confluence',
+  {
+    description:
+      'Multi-timeframe confluence for a long: trend (EMA20/50/200), momentum (RSI), structure (swing highs/lows), volume and session VWAP on each timeframe, combined into a 0-100 score and A-F grade. With entry/stop/target it flags a swing high in the way, a stop inside the noise (under half an ATR) and reward:risk under 1. Reads the live TradingView chart (restoring its timeframe) or Yahoo for another symbol or when TradingView is closed.',
+    inputSchema: {
+      symbol: z.string().optional().describe('Defaults to the chart symbol; a different symbol is read from Yahoo'),
+      timeframes: z.array(z.string()).optional().describe('Default ["D","60","5"], slowest first'),
+      source: z.enum(['auto', 'tradingview', 'yahoo']).optional(),
+      entry: z.number().optional(),
+      stop: z.number().optional(),
+      target: z.number().optional(),
+    },
+  },
+  async ({ symbol, timeframes = ['D', '60', '5'], source = 'auto', entry, stop, target }) => {
+    try {
+      const got = await getFrames({ symbol, timeframes, source });
+      const res = confluence(got.frames, { plan: entry != null ? { entry, stop, target } : undefined });
+      return { content: [{ type: 'text', text: JSON.stringify({ symbol: got.symbol, source: got.source, ...res }, null, 1) }] };
+    } catch (e) {
+      return { content: [{ type: 'text', text: `Confluence failed: ${e.message}` }], isError: true };
+    }
   },
 );
 

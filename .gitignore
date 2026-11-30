@@ -7,3 +7,5 @@ screenshots/
 
 # day-trader-skill working state (holds your SEC User-Agent email, positions, broker log)
 trader/
+__pycache__/
+*.pyc

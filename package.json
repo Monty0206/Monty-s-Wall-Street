@@ -12,8 +12,11 @@
     "tradingagents": "tradingagents",
     "bridge": "node bridge/server.js",
     "check": "node scripts/check.js",
-    "test": "python3 -m unittest discover -s tests",
-    "journal": "python3 .claude/skills/desk-journal/journal.py"
+    "test": "python3 -m unittest discover -s tests && node --test tests/*.test.js",
+    "journal": "python3 .claude/skills/desk-journal/journal.py",
+    "confluence": "node bridge/confluence-cli.js",
+    "morning": "python3 .claude/skills/desk-morning/rank.py",
+    "alpaca": "node bridge/alpaca-paper.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
